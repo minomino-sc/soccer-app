@@ -5016,34 +5016,92 @@ function renderResults() {
   /* -----------------------------------------
      手動ゴール追加
   ----------------------------------------- */
+  // 手動追加エリア専用デザイン（既存画面のスタイルには影響させない）
+  if (!document.getElementById('manual-goal-panel-styles')) {
+    const manualStyle = document.createElement('style');
+    manualStyle.id = 'manual-goal-panel-styles';
+    manualStyle.textContent = `
+      .manual-goal-panel {
+        margin-top: 20px;
+        padding: 18px;
+        border: 1px solid #dce5e2;
+        border-radius: 16px;
+        background: linear-gradient(145deg, #ffffff 0%, #f5faf8 100%);
+        box-shadow: 0 6px 18px rgba(18, 55, 43, .07);
+        color: #18352d;
+      }
+      .manual-goal-panel .manual-head { display:flex; align-items:flex-start; gap:12px; margin-bottom:17px; }
+      .manual-goal-panel .manual-icon {
+        display:flex; align-items:center; justify-content:center; flex:0 0 40px;
+        width:40px; height:40px; border-radius:12px; background:#e1f2eb;
+        color:#14734f; font-size:21px; font-weight:800;
+      }
+      .manual-goal-panel .manual-title { margin:0; font-size:16px; font-weight:800; letter-spacing:.02em; }
+      .manual-goal-panel .manual-description { margin:4px 0 0; color:#64756f; font-size:12px; line-height:1.6; }
+      .manual-goal-panel .manual-fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+      .manual-goal-panel .manual-field { min-width:0; }
+      .manual-goal-panel .manual-field label { display:block; margin:0 0 7px; color:#53665f; font-size:12px; font-weight:700; }
+      .manual-goal-panel .manual-goal-type,
+      .manual-goal-panel .manual-goal-time {
+        box-sizing:border-box; width:100%; min-height:46px; padding:0 12px;
+        border:1px solid #cbd9d3; border-radius:10px; background:#fff;
+        color:#18352d; font-size:15px; font-weight:600; outline:none;
+      }
+      .manual-goal-panel .manual-goal-time { font-variant-numeric:tabular-nums; letter-spacing:.04em; }
+      .manual-goal-panel .manual-goal-type:focus,
+      .manual-goal-panel .manual-goal-time:focus { border-color:#16845b; box-shadow:0 0 0 3px rgba(22,132,91,.13); }
+      .manual-goal-panel .manual-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:15px; }
+      .manual-goal-panel .manual-actions button {
+        min-height:48px; padding:10px 12px; border-radius:11px; cursor:pointer;
+        font-size:13px; font-weight:800; line-height:1.35; transition:filter .15s, transform .15s;
+      }
+      .manual-goal-panel .manual-actions button:active { transform:scale(.98); }
+      .manual-goal-panel .manual-add-time-btn { border:1px solid #16734f; background:#16734f; color:#fff; }
+      .manual-goal-panel .manual-add-current-btn { border:1px solid #b9d7ca; background:#eaf5ef; color:#176344; }
+      .manual-goal-panel .manual-actions button:hover { filter:brightness(.96); }
+      @media (max-width:560px) {
+        .manual-goal-panel { padding:15px; border-radius:14px; }
+        .manual-goal-panel .manual-fields { grid-template-columns:1fr; gap:11px; }
+        .manual-goal-panel .manual-actions { grid-template-columns:1fr; gap:8px; }
+        .manual-goal-panel .manual-actions button { min-height:46px; }
+      }
+    `;
+    document.head.appendChild(manualStyle);
+  }
+
   const manualBox = document.createElement('div');
-  manualBox.className = 'goal';
-  manualBox.style.marginTop = '16px';
+  manualBox.className = 'manual-goal-panel';
   manualBox.innerHTML = `
-    <div>
-      <b>➕ ゴールを手動で追加</b>
-      <p class="muted">自動検出できなかったゴールを追加できます。</p>
+    <div class="manual-head">
+      <div class="manual-icon">＋</div>
+      <div>
+        <h3 class="manual-title">ゴールを手動で追加</h3>
+        <p class="manual-description">自動検出できなかったゴールを、時刻を指定して登録できます。</p>
+      </div>
     </div>
-    <div>
-      <label>チーム</label>
-      <select class="manual-goal-type">
-        <option value="minotani">箕谷ゴール</option>
-        <option value="opponent">相手ゴール</option>
-      </select>
+    <div class="manual-fields">
+      <div class="manual-field">
+        <label for="manual-goal-type">ゴールしたチーム</label>
+        <select id="manual-goal-type" class="manual-goal-type">
+          <option value="minotani">箕谷ゴール</option>
+          <option value="opponent">相手ゴール</option>
+        </select>
+      </div>
+      <div class="manual-field">
+        <label for="manual-goal-time">ゴール時刻</label>
+        <input
+          id="manual-goal-time"
+          type="text"
+          class="manual-goal-time"
+          placeholder="例：12:34"
+          inputmode="numeric"
+          autocomplete="off"
+        >
+      </div>
     </div>
-    <div>
-      <label>ゴール時刻（例 12:34）</label>
-      <input
-        type="text"
-        class="manual-goal-time"
-        placeholder="12:34"
-        inputmode="numeric"
-        autocomplete="off"
-      >
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-      <button type="button" class="manual-add-time-btn">入力時刻で追加</button>
-      <button type="button" class="manual-add-current-btn">▶ 現在の再生位置で追加</button>
+    <div class="manual-actions">
+      <button type="button" class="manual-add-time-btn">時刻を入力して追加</button>
+      <button type="button" class="manual-add-current-btn">▶ 今の再生位置から追加</button>
     </div>
   `;
 
