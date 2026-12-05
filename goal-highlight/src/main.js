@@ -4338,7 +4338,7 @@ function detectGoalsFromTimeline(
   ) {
 
     log(
-      `❌ ゴール検出数不足: ` +
+      `⚠️ ゴール検出数不足: ` +
       `${detected.length}/${expectedGoalCount}`
     );
 
@@ -4352,7 +4352,9 @@ function detectGoalsFromTimeline(
       `${scoreKey(finalScore)}`
     );
 
-    return [];
+    log(
+      `検出できた ${detected.length} 件は保持し、不足分を手動追加できます。`
+    );
   }
 
 
@@ -4364,17 +4366,17 @@ function detectGoalsFromTimeline(
   ) {
 
     log(
-      `❌ 最終スコア不一致`
+      `⚠️ 最終スコア不一致：検出済みゴールは破棄せず表示します`
     );
 
-    return [];
+  } else {
+
+    log(
+      `✅ 最終スコアまで正常に検出: ` +
+      `${scoreKey(currentScore)}`
+    );
+
   }
-
-
-  log(
-    `✅ 最終スコアまで正常に検出: ` +
-    `${scoreKey(currentScore)}`
-  );
 
   return detected;
 }
