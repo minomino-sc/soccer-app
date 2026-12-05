@@ -899,6 +899,19 @@ const compactRaw = raw
   .replace(/\s/g, '')
   .replace(/[—–_ー―]/g, '-');
 
+// 初期スコアは必ず0-0
+if (compactRaw === '-') {
+  console.log(
+    '初期スコアOCR補正: - → 0-0'
+  );
+
+  return {
+    home: 0,
+    away: 0,
+    raw: compactRaw
+  };
+}
+  
 if (
   compactRaw === '00' ||
   compactRaw === '0100' ||
