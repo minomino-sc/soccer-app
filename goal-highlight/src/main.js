@@ -5094,7 +5094,7 @@ function renderResults() {
           type="text"
           class="manual-goal-time"
           placeholder="例：12:34"
-          inputmode="numeric"
+          inputmode="text"
           autocomplete="off"
         >
       </div>
