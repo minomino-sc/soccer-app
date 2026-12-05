@@ -4660,8 +4660,7 @@ function renderResults() {
 
   if (!goals.length) {
     results.innerHTML =
-      '<p class="muted">ゴールは検出されませんでした。</p>';
-    return;
+      '<p class="muted">自動検出されたゴールはありません。下から手動で追加できます。</p>';
   }
 
   goals.forEach((g, i) => {
@@ -5011,6 +5010,91 @@ function renderResults() {
 
     results.appendChild(row);
   });
+
+  /* -----------------------------------------
+     手動ゴール追加
+  ----------------------------------------- */
+  const manualBox = document.createElement('div');
+  manualBox.className = 'goal';
+  manualBox.style.marginTop = '16px';
+  manualBox.innerHTML = `
+    <div>
+      <b>➕ ゴールを手動で追加</b>
+      <p class="muted">自動検出できなかったゴールを追加できます。</p>
+    </div>
+    <div>
+      <label>チーム</label>
+      <select class="manual-goal-type">
+        <option value="minotani">箕谷ゴール</option>
+        <option value="opponent">相手ゴール</option>
+      </select>
+    </div>
+    <div>
+      <label>ゴール時刻（例 12:34）</label>
+      <input
+        type="text"
+        class="manual-goal-time"
+        placeholder="12:34"
+        inputmode="numeric"
+        autocomplete="off"
+      >
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <button type="button" class="manual-add-time-btn">入力時刻で追加</button>
+      <button type="button" class="manual-add-current-btn">▶ 現在の再生位置で追加</button>
+    </div>
+  `;
+
+  const typeSelect = manualBox.querySelector('.manual-goal-type');
+  const timeInput = manualBox.querySelector('.manual-goal-time');
+
+  const addManualGoal = (seconds) => {
+    if (!Number.isFinite(seconds) || seconds < 0 ||
+        (duration > 0 && seconds >= duration)) {
+      alert('動画の長さの範囲内でゴール時刻を指定してください。');
+      return;
+    }
+
+    const type = typeSelect.value;
+    const previousCount = goals.length;
+    goals.push({
+      time: seconds,
+      from: '手動追加',
+      to: '手動追加',
+      type,
+      manual: true
+    });
+    goals.sort((a, b) => a.time - b.time);
+
+    log(`✏️ 手動ゴール追加: ${type === 'minotani' ? '箕谷' : '相手'} / ${fmt(seconds)}`);
+    renderResults();
+    extractBtn.disabled = goals.length === 0;
+    status(`手動ゴールを追加しました（合計 ${goals.length} ゴール）`);
+  };
+
+  manualBox.querySelector('.manual-add-time-btn').addEventListener('click', () => {
+    const seconds = parseGoalTimeInput(timeInput.value);
+    if (seconds === null) {
+      alert('時刻を「12:34」または秒数で入力してください。');
+      timeInput.focus();
+      return;
+    }
+    addManualGoal(seconds);
+  });
+
+  manualBox.querySelector('.manual-add-current-btn').addEventListener('click', () => {
+    if (!video || !Number.isFinite(video.currentTime) ||
+        video.readyState < 1) {
+      alert('先に動画を読み込み、ゴールの場面まで再生してください。');
+      return;
+    }
+    video.pause();
+    const seconds = video.currentTime;
+    timeInput.value = fmt(seconds);
+    addManualGoal(seconds);
+  });
+
+  results.appendChild(manualBox);
 }
 
 /* =========================================================
@@ -5232,7 +5316,7 @@ progressEl.value = 15;
 
 
         renderResults();
-
+        extractBtn.disabled = true;
 
         return;
       }
@@ -5281,14 +5365,8 @@ progressEl.value = 15;
         );
 
 
-      if (
-        detected.length === 0
-      ) {
-
-        throw new Error(
-          'ゴールを検出できませんでした'
-        );
-
+      if (detected.length === 0) {
+        log('⚠️ 自動検出できたゴールはありません。手動追加を利用できます。');
       }
 
 
@@ -5409,10 +5487,10 @@ if (
   refinedGoals.length !==
   expectedGoalCount
 ) {
-
-  throw new Error(
-    `検出されたゴール数が最終スコアと一致しません ` +
-    `（${refinedGoals.length}/${expectedGoalCount}）`
+  log(
+    `⚠️ 最終スコアからの予定数 ${expectedGoalCount} に対し、` +
+    `自動検出は ${refinedGoals.length} ゴールです。` +
+    `不足分は下の手動追加から登録できます。`
   );
 }
 
@@ -5495,7 +5573,7 @@ if (
 
 
       status(
-        `解析完了：${goals.length}ゴールを検出`
+        `解析完了：${goals.length}ゴール（不足分は手動追加できます）`
       );
 
 
