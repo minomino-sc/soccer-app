@@ -899,14 +899,13 @@ const compactRaw = raw
   .replace(/\s/g, '')
   .replace(/[—–_ー―]/g, '-');
 
-console.log(
-  `[初期スコア補正確認] X=${x} / 時刻=${fmt(time)} / raw=[${raw}] / compactRaw=[${compactRaw}]`
+log(
+  `[初期OCR確認] X=${x} / 時刻=${fmt(time)} / raw=[${raw}] / compactRaw=[${compactRaw}]`
 );
-  
 
 // 初期スコアは必ず0-0
 if (compactRaw === '-') {
-  console.log(
+  log(
     '初期スコアOCR補正: - → 0-0'
   );
 
