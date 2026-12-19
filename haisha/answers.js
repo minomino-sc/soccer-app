@@ -1,3 +1,4 @@
+
 import { db } from "./firebase.js";
 import { TEAM_A, TEAM_B } from "./players.js";
 
@@ -61,7 +62,18 @@ async function loadAnswers() {
   let targetPlayers = [];
 
   if (eventData.target === "箕谷A") {
-    targetPlayers = TEAM_A;
+    const supportPlayers = Array.isArray(eventData.supportPlayers)
+      ? eventData.supportPlayers.filter(
+          name => TEAM_B.includes(name)
+        )
+      : [];
+
+    targetPlayers = [
+      ...TEAM_A,
+      ...supportPlayers.filter(
+        name => !TEAM_A.includes(name)
+      )
+    ];
   }
 
   if (eventData.target === "箕谷B") {
@@ -87,10 +99,10 @@ async function loadAnswers() {
   let attendCount = 0;
   let absentCount = 0;
   let returnTripYes = 0;
-let returnTripNo = 0;
-let returnFamilyCarYes = 0; 
+  let returnTripNo = 0;
+  let returnFamilyCarYes = 0;
   let canDriveCount = 0;
-let seatCount = 0;
+  let seatCount = 0;
 
   let html = "";
 
@@ -110,29 +122,29 @@ let seatCount = 0;
         absentCount++;
       }
 
-if (data.returnTrip === "○") {
-  returnTripYes++;
-}  
+      if (data.returnTrip === "○") {
+        returnTripYes++;
+      }
 
-if (data.returnTrip === "×") {
-  returnTripNo++;
-}
+      if (data.returnTrip === "×") {
+        returnTripNo++;
+      }
 
-if (data.familyReturn === "○") {
-  returnFamilyCarYes++;
-}    
+      if (data.familyReturn === "○") {
+        returnFamilyCarYes++;
+      }
 
-if (data.canDrive === "○") {
-  canDriveCount++;
-}
+      if (data.canDrive === "○") {
+        canDriveCount++;
+      }
 
-if (data.canDrive === "○") {
+      if (data.canDrive === "○") {
 
-  seatCount +=
-    Number(data.capacity || 0);
+        seatCount +=
+          Number(data.capacity || 0);
 
-}      
-      
+      }
+
       html += `
         <div class="event-card">
 
@@ -144,55 +156,55 @@ if (data.canDrive === "○") {
             出欠：${data.attendance}
           </div>
 
-<div class="event-meta">
-  集合方法：
-  ${
-    data.meetingType === "pickup"
-      ? "集合場所集合"
-      : "現地集合"
-  }
-</div>
+          <div class="event-meta">
+            集合方法：
+            ${
+              data.meetingType === "pickup"
+                ? "集合場所集合"
+                : "現地集合"
+            }
+          </div>
 
-<div class="returnWrap event-meta">
-  復路：
-  ${
-    data.returnTrip === "○"
-      ? "乗る"
-      : data.returnTrip === "×"
-        ? "乗らない"
-        : "未設定"
-  }
-</div>
+          <div class="returnWrap event-meta">
+            復路：
+            ${
+              data.returnTrip === "○"
+                ? "乗る"
+                : data.returnTrip === "×"
+                  ? "乗らない"
+                  : "未設定"
+            }
+          </div>
 
-<div class="event-meta">
-  復路家族車：
-  ${
-    data.familyReturn === "○"
-      ? "○"
-      : data.familyReturn === "×"
-        ? "×"
-        : "－"
-  }
-</div>
+          <div class="event-meta">
+            復路家族車：
+            ${
+              data.familyReturn === "○"
+                ? "○"
+                : data.familyReturn === "×"
+                  ? "×"
+                  : "－"
+            }
+          </div>
 
-<div class="event-meta">
-  配車可能：
-  ${
-    data.canDrive === "○"
-      ? "○"
-      : "×"
-  }
-</div>
+          <div class="event-meta">
+            配車可能：
+            ${
+              data.canDrive === "○"
+                ? "○"
+                : "×"
+            }
+          </div>
 
-<div class="event-meta">
-  乗車人数：
-  ${
-    data.canDrive === "○"
-      ? `${data.capacity || 0}名`
-      : "－"
-  }
-</div>
-  
+          <div class="event-meta">
+            乗車人数：
+            ${
+              data.canDrive === "○"
+                ? `${data.capacity || 0}名`
+                : "－"
+            }
+          </div>
+
           <div class="event-meta">
             備考：${data.note || "なし"}
           </div>
@@ -256,24 +268,24 @@ if (data.canDrive === "○") {
       </div>
 
       <div class="event-meta">
-  🔁 復路希望（○） ${returnTripYes}名
-</div>
+        🔁 復路希望（○） ${returnTripYes}名
+      </div>
 
-<div class="event-meta">
-  👨‍👩‍👧 復路家族車 ○ ${returnFamilyCarYes}名
-</div>
+      <div class="event-meta">
+        👨‍👩‍👧 復路家族車 ○ ${returnFamilyCarYes}名
+      </div>
 
-<div class="event-meta">
-  🚗 配車可能 ${canDriveCount}名
-</div>
+      <div class="event-meta">
+        🚗 配車可能 ${canDriveCount}名
+      </div>
 
-<div class="event-meta">
-  💺 乗車人数 ${seatCount}名
-</div>
+      <div class="event-meta">
+        💺 乗車人数 ${seatCount}名
+      </div>
 
-<div class="event-meta">
-  🚫 復路なし（×） ${returnTripNo}名
-</div>
+      <div class="event-meta">
+        🚫 復路なし（×） ${returnTripNo}名
+      </div>
 
       <div class="event-meta">
         ⚠️ 未回答 ${notAnswered.length}名
