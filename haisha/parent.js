@@ -1,3 +1,4 @@
+
 import { db } from "./firebase.js";
 import { TEAM_A, TEAM_B } from "./players.js";
 
@@ -55,7 +56,21 @@ if (eventData.dispatchConfirmed) {
     
   let players = [];
 
-  if (eventData.target === "箕谷A") players = TEAM_A;
+  if (eventData.target === "箕谷A") {
+    const supportPlayers = Array.isArray(eventData.supportPlayers)
+      ? eventData.supportPlayers.filter(
+          name => TEAM_B.includes(name)
+        )
+      : [];
+
+    players = [
+      ...TEAM_A,
+      ...supportPlayers.filter(
+        name => !TEAM_A.includes(name)
+      )
+    ];
+  }
+
   if (eventData.target === "箕谷B") players = TEAM_B;
   if (eventData.target === "箕谷A/B") players = [...TEAM_A, ...TEAM_B];
 
