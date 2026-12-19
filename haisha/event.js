@@ -1,3 +1,4 @@
+
 import { db } from "./firebase.js";
 import {
   doc,
@@ -107,11 +108,12 @@ function formatDutyName(name) {
 
 // =========================
 // 対象選手数取得
+// 応援選手を含める
 // =========================
-function getTotalPlayers(target) {
+function getTotalPlayers(target, supportPlayers = []) {
 
   if (target === "箕谷A") {
-    return TEAM_A.length;
+    return TEAM_A.length + supportPlayers.length;
   }
 
   if (target === "箕谷B") {
@@ -192,12 +194,22 @@ async function loadEvent(id) {
 
   const data = snap.data();
 
-
-
-
-
-
-  
+  // =========================
+  // 箕谷Bからの応援選手取得
+  // =========================
+  const supportPlayers =
+    data.target === "箕谷A" &&
+    Array.isArray(data.supportPlayers)
+      ? [
+          ...new Set(
+            data.supportPlayers.filter(
+              name =>
+                TEAM_B.includes(name) &&
+                !TEAM_A.includes(name)
+            )
+          )
+        ]
+      : [];
 
   // =========================
   // 年間スケジュールの資料を取得
@@ -244,12 +256,6 @@ async function loadEvent(id) {
 
   });
 
-
-
-
-
-  
-
   // =========================
   // 回答数取得
   // =========================
@@ -263,7 +269,7 @@ const [
   getCoachAnswerCount(id),
   getDuty(id),
   getDutyAnswer(id)
-]);  
+]);
 
 let dutyTotal = 0;
 
@@ -283,6 +289,7 @@ else if (data.target === "箕谷A/B") {
   if (duty?.teamB1) dutyTotal++;
   if (duty?.teamB2) dutyTotal++;
 }
+
   let dutyText = "未設定";
 
 if (duty) {
@@ -320,9 +327,9 @@ if (duty) {
   }
 
 }
-  
+
   const total =
-    getTotalPlayers(data.target);
+    getTotalPlayers(data.target, supportPlayers);
 
   const coachTotal =
     getTotalCoaches(data.target);
@@ -370,10 +377,6 @@ if (duty) {
         ⏰ 回答締切：${formatDateTime(data.deadline)}
       </div>
 
-
-
-
-
 ${
   calendarFiles.length > 0
     ? `
@@ -395,13 +398,23 @@ ${
     : ""
 }
 
-  
-
-
-
-
-
     </div>
+
+    ${
+      data.target === "箕谷A"
+        ? `
+          <div class="event-card menu-card" id="supportMenu">
+            <div class="event-title">
+              ⚽ 箕谷B 応援選手指定
+            </div>
+            <div class="event-meta">
+              応援参加する選手を指定する
+              （現在 ${supportPlayers.length}名）
+            </div>
+          </div>
+        `
+        : ""
+    }
 
     <div class="event-card menu-card" id="parentMenu">
       <div class="event-title">
@@ -440,47 +453,64 @@ ${
     </div>
 
     <div class="event-card menu-card" id="dutyMenu">
-  <div class="event-title">
-    🧑 試合当番
-  </div>
-  <div class="event-meta">
-    ${dutyText}
-  </div>
-</div>
+      <div class="event-title">
+        🧑 試合当番
+      </div>
+      <div class="event-meta">
+        ${dutyText}
+      </div>
+    </div>
 
-<div class="event-card menu-card" id="dutyAnswerMenu">
-  <div class="event-title">
-    📝 試合当番回答
-  </div>
-  <div class="event-meta">
-    回答数 ${dutyAnswered} / ${dutyTotal}
-  </div>
-</div>
+    <div class="event-card menu-card" id="dutyAnswerMenu">
+      <div class="event-title">
+        📝 試合当番回答
+      </div>
+      <div class="event-meta">
+        回答数 ${dutyAnswered} / ${dutyTotal}
+      </div>
+    </div>
 
-<div class="event-card menu-card"
-     id="dutyAnswerListBtn">
+    <div class="event-card menu-card"
+         id="dutyAnswerListBtn">
 
-  <div class="event-title">
-    📋 試合当番回答一覧
-  </div>
+      <div class="event-title">
+        📋 試合当番回答一覧
+      </div>
 
-  <div class="event-meta">
-    試合当番回答を見る
-  </div>
+      <div class="event-meta">
+        試合当番回答を見る
+      </div>
 
-</div>
+    </div>
 
-<div
-  class="event-card menu-card dispatch-card"
-  id="dispatchMenu">
+    <div
+      class="event-card menu-card dispatch-card"
+      id="dispatchMenu">
 
-  <div class="event-title">
-    🚗 配車作成
-  </div>
+      <div class="event-title">
+        🚗 配車作成
+      </div>
 
-</div>
+    </div>
 
   `;
+
+  // =========================
+  // 箕谷B応援選手指定
+  // =========================
+  const supportMenu =
+    document.getElementById("supportMenu");
+
+  if (supportMenu) {
+
+    supportMenu.addEventListener("click", () => {
+
+      window.location.href =
+        `support.html?id=${id}`;
+
+    });
+
+  }
 
   // =========================
   // 保護者回答
@@ -506,42 +536,42 @@ ${
 
     });
 
-// =========================
-// 試合当番設定
-// =========================
-document
-  .getElementById("dutyMenu")
-  .addEventListener("click", () => {
+  // =========================
+  // 試合当番設定
+  // =========================
+  document
+    .getElementById("dutyMenu")
+    .addEventListener("click", () => {
 
-    window.location.href =
-      `duty.html?id=${id}`;
+      window.location.href =
+        `duty.html?id=${id}`;
 
-  });
+    });
 
- // =========================
-// 試合当番回答
-// =========================
-document
-  .getElementById("dutyAnswerMenu")
-  .addEventListener("click", () => {
+  // =========================
+  // 試合当番回答
+  // =========================
+  document
+    .getElementById("dutyAnswerMenu")
+    .addEventListener("click", () => {
 
-    window.location.href =
-      `duty-answer.html?id=${id}`;
+      window.location.href =
+        `duty-answer.html?id=${id}`;
 
-  }); 
+    });
 
-// =========================
-// 試合当番回答一覧
-// =========================
-document
-  .getElementById("dutyAnswerListBtn")
-  .addEventListener("click", () => {
+  // =========================
+  // 試合当番回答一覧
+  // =========================
+  document
+    .getElementById("dutyAnswerListBtn")
+    .addEventListener("click", () => {
 
-    window.location.href =
-      `duty-answers.html?id=${id}`;
+      window.location.href =
+        `duty-answers.html?id=${id}`;
 
-  });
-  
+    });
+
   // =========================
   // 回答一覧
   // =========================
@@ -584,16 +614,16 @@ document
 
   }
 
-// =========================
-// 配車作成
-// =========================
-document
-  .getElementById("dispatchMenu")
-  .addEventListener("click", () => {
+  // =========================
+  // 配車作成
+  // =========================
+  document
+    .getElementById("dispatchMenu")
+    .addEventListener("click", () => {
 
-    window.location.href =
-      `dispatch.html?id=${id}`;
+      window.location.href =
+        `dispatch.html?id=${id}`;
 
-  });
-  
+    });
+
 }
