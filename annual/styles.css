@@ -446,31 +446,32 @@ h1 {
   margin-top: 4px !important;
 }
 
-
 /* =========================
    月別一覧 絞り込み
-   固定ヘッダー内の折りたたみ式
+   シンプルな折りたたみ式
 ========================= */
 
 .month-list-filters {
-  margin: 8px 0 6px;
+  margin: 6px 0 8px;
   padding: 0;
   border: none;
   background: transparent;
 }
 
 .month-list-filter-title {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: 34px;
-  padding: 6px 13px;
-  border: 1px solid #2a8cff;
-  border-radius: 999px;
-  background: #fff;
-  color: #1976d2;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid #d8dce2;
+  border-radius: 5px;
+  background: #f1f3f5;
+  color: #444;
   font-size: 13px;
-  font-weight: bold;
+  font-weight: 600;
   cursor: pointer;
   list-style: none;
 }
@@ -480,23 +481,24 @@ h1 {
 }
 
 .month-list-filter-title::after {
-  content: " ＋";
-  margin-left: 4px;
+  content: "⌄";
+  font-size: 18px;
+  line-height: 1;
+  color: #666;
 }
 
 .month-list-filters[open] .month-list-filter-title::after {
-  content: " －";
+  content: "⌃";
 }
 
 .month-list-filter-controls {
   display: flex;
   gap: 10px;
-  margin-top: 8px;
-  padding: 10px;
+  margin-top: 7px;
+  padding: 9px;
   background: #fff;
-  border: 1px solid #d8e5f5;
-  border-radius: 10px;
-  box-shadow: 0 3px 10px rgba(0,0,0,.06);
+  border: 1px solid #ddd;
+  border-radius: 5px;
 }
 
 .month-list-filter-controls .filter-group {
@@ -518,7 +520,7 @@ h1 {
   height: 38px;
   padding: 5px 26px 5px 8px;
   border: 1px solid #bbb;
-  border-radius: 7px;
+  border-radius: 5px;
   background: #fff;
   color: #222;
   font-size: 14px;
