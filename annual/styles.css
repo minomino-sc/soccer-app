@@ -449,38 +449,76 @@ h1 {
 
 /* =========================
    月別一覧 絞り込み
+   固定ヘッダー内の折りたたみ式
 ========================= */
 
 .month-list-filters {
-  display: flex;
-  gap: 10px;
-  margin: 10px 0 14px;
-  padding: 12px;
-  background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  margin: 8px 0 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
 }
 
-.month-list-filters .filter-group {
+.month-list-filter-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 13px;
+  border: 1px solid #2a8cff;
+  border-radius: 999px;
+  background: #fff;
+  color: #1976d2;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  list-style: none;
+}
+
+.month-list-filter-title::-webkit-details-marker {
+  display: none;
+}
+
+.month-list-filter-title::after {
+  content: " ＋";
+  margin-left: 4px;
+}
+
+.month-list-filters[open] .month-list-filter-title::after {
+  content: " －";
+}
+
+.month-list-filter-controls {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #d8e5f5;
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(0,0,0,.06);
+}
+
+.month-list-filter-controls .filter-group {
   flex: 1;
   min-width: 0;
 }
 
-.month-list-filters label {
+.month-list-filter-controls label {
   display: block;
-  margin-bottom: 5px;
-  font-size: 13px;
+  margin-bottom: 4px;
+  font-size: 12px;
   font-weight: bold;
-  color: #333;
+  color: #444;
 }
 
-.month-list-filters select {
+.month-list-filter-controls select {
   width: 100%;
   min-width: 0;
-  height: 40px;
-  padding: 6px 28px 6px 9px;
+  height: 38px;
+  padding: 5px 26px 5px 8px;
   border: 1px solid #bbb;
-  border-radius: 6px;
+  border-radius: 7px;
   background: #fff;
   color: #222;
   font-size: 14px;
@@ -488,16 +526,12 @@ h1 {
 }
 
 @media (max-width: 420px) {
-  .month-list-filters {
-    gap: 8px;
-    padding: 10px;
+  .month-list-filter-controls {
+    gap: 7px;
+    padding: 8px;
   }
 
-  .month-list-filters label {
-    font-size: 12px;
-  }
-
-  .month-list-filters select {
+  .month-list-filter-controls select {
     font-size: 13px;
   }
 }

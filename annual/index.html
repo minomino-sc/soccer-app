@@ -212,7 +212,40 @@ h1 {
     📋 月別一覧
   </button>
 </div>
-  
+
+  <!-- 月別一覧の絞り込み：固定ヘッダー内に折りたたんで配置 -->
+  <details id="monthListFilters" class="month-list-filters" style="display:none;">
+    <summary class="month-list-filter-title">
+      🔎 予定を絞り込む
+    </summary>
+
+    <div class="month-list-filter-controls">
+      <div class="filter-group">
+        <label for="monthListTeamFilter">チーム</label>
+        <select
+          id="monthListTeamFilter"
+          onchange="setMonthListTeamFilter(this.value)"
+        >
+          <option value="all">すべて</option>
+          <option value="A">Aチーム</option>
+          <option value="B">Bチーム</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="monthListTypeFilter">予定の種類</label>
+        <select
+          id="monthListTypeFilter"
+          onchange="setMonthListTypeFilter(this.value)"
+        >
+          <option value="all">すべて</option>
+          <option value="match">試合のみ</option>
+          <option value="practice">練習のみ</option>
+        </select>
+      </div>
+    </div>
+  </details>
+
   <!-- 親システムに戻るボタン -->
   <button id="backBtn" style="display:none; margin-bottom:12px;">
     ← 戻る
@@ -321,35 +354,6 @@ h1 {
 
 <!-- 既存カレンダー -->
 <div id="calendarContainer"></div>
-
-<!-- 月別一覧の絞り込み -->
-<div id="monthListFilters" class="month-list-filters" style="display:none;">
-
-  <div class="filter-group">
-    <label for="monthListTeamFilter">チーム</label>
-    <select
-      id="monthListTeamFilter"
-      onchange="setMonthListTeamFilter(this.value)"
-    >
-      <option value="all">すべて</option>
-      <option value="A">Aチーム</option>
-      <option value="B">Bチーム</option>
-    </select>
-  </div>
-
-  <div class="filter-group">
-    <label for="monthListTypeFilter">予定の種類</label>
-    <select
-      id="monthListTypeFilter"
-      onchange="setMonthListTypeFilter(this.value)"
-    >
-      <option value="all">すべて</option>
-      <option value="match">試合のみ</option>
-      <option value="practice">練習のみ</option>
-    </select>
-  </div>
-
-</div>
 
 <!-- 新しい月別一覧 -->
 <div id="monthListContainer" style="display:none;"></div>
