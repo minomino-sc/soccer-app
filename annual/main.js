@@ -50,6 +50,37 @@ const pastMonthCache = {};
 // 現在選択中の月（複数選択）
 let selectedPastMonthKeys = [];
 
+// 月別一覧の絞り込み条件
+let monthListTeamFilter = "all";
+let monthListTypeFilter = "all";
+
+function isMonthListEventVisible(team, ev) {
+
+  if (
+    monthListTeamFilter === "A" &&
+    team !== "A" &&
+    team !== "AB"
+  ) return false;
+
+  if (
+    monthListTeamFilter === "B" &&
+    team !== "B" &&
+    team !== "AB"
+  ) return false;
+
+  if (
+    monthListTypeFilter === "match" &&
+    !["official", "cup", "friendly"].includes(ev.type)
+  ) return false;
+
+  if (
+    monthListTypeFilter === "practice" &&
+    ev.type !== "practice"
+  ) return false;
+
+  return true;
+}
+
 // =========================
 // 日付関連
 // =========================
@@ -533,7 +564,13 @@ function renderMonthList() {
 
         const [y, m] = date.split("-").map(Number);
 
-        return y === year && m === month;
+        if (y !== year || m !== month) return false;
+
+        return Object.keys(events[date]).some(team =>
+          events[date][team].some(ev =>
+            isMonthListEventVisible(team, ev)
+          )
+        );
 
       })
       .sort();
@@ -587,6 +624,8 @@ function renderMonthList() {
 
         events[date][team].forEach(ev => {
 
+          if (!isMonthListEventVisible(team, ev)) return;
+
           const typeInfo =
             typeMap[ev.type] || {
               emoji:"🔴",
@@ -624,7 +663,7 @@ function renderMonthList() {
       row.appendChild(contentCell);
 
       row.addEventListener("click", () => {
-        showPopup(date);
+        showPopup(date, true);
       });
 
       section.appendChild(row);
@@ -636,6 +675,20 @@ function renderMonthList() {
   });
 
 }
+
+function setMonthListTeamFilter(value) {
+  monthListTeamFilter = value;
+  renderMonthList();
+}
+
+function setMonthListTypeFilter(value) {
+  monthListTypeFilter = value;
+  renderMonthList();
+}
+
+window.setMonthListTeamFilter = setMonthListTeamFilter;
+window.setMonthListTypeFilter = setMonthListTypeFilter;
+
 
 // =========================
 // 表示切替
@@ -655,10 +708,17 @@ function switchView(view) {
   const listBtn =
     document.getElementById("listViewBtn");
 
+  const listFilters =
+    document.getElementById("monthListFilters");
+
 if (view === "calendar") {
 
     calendar.style.display = "block";
     list.style.display = "none";
+
+    if (listFilters) {
+      listFilters.style.display = "none";
+    }
 
     calendarBtn.classList.add("active");
     listBtn.classList.remove("active");
@@ -670,6 +730,10 @@ if (view === "calendar") {
 
     calendar.style.display = "none";
     list.style.display = "block";
+
+    if (listFilters) {
+      listFilters.style.display = "block";
+    }
 
     calendarBtn.classList.remove("active");
     listBtn.classList.add("active");
@@ -917,7 +981,7 @@ window.addEvent = addEvent;
 // 予定詳細ポップアップ
 // =========================
 
-function showPopup(date) {
+function showPopup(date, useMonthListFilters = false) {
 
   let html = "";
 
@@ -926,6 +990,13 @@ function showPopup(date) {
     Object.keys(events[date]).forEach(team => {
 
       events[date][team].forEach((ev, i) => {
+
+        if (
+          useMonthListFilters &&
+          !isMonthListEventVisible(team, ev)
+        ) {
+          return;
+        }
 
         let bgColor = "#f0f0f0";
 
@@ -1056,6 +1127,10 @@ function showPopup(date) {
 
     html = "<div>イベントはありません</div>";
 
+  }
+
+  if (useMonthListFilters && html === "") {
+    html = "<div>表示対象の予定はありません</div>";
   }
 
   popup.innerHTML = html;

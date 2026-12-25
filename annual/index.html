@@ -322,6 +322,35 @@ h1 {
 <!-- 既存カレンダー -->
 <div id="calendarContainer"></div>
 
+<!-- 月別一覧の絞り込み -->
+<div id="monthListFilters" class="month-list-filters" style="display:none;">
+
+  <div class="filter-group">
+    <label for="monthListTeamFilter">チーム</label>
+    <select
+      id="monthListTeamFilter"
+      onchange="setMonthListTeamFilter(this.value)"
+    >
+      <option value="all">すべて</option>
+      <option value="A">Aチーム</option>
+      <option value="B">Bチーム</option>
+    </select>
+  </div>
+
+  <div class="filter-group">
+    <label for="monthListTypeFilter">予定の種類</label>
+    <select
+      id="monthListTypeFilter"
+      onchange="setMonthListTypeFilter(this.value)"
+    >
+      <option value="all">すべて</option>
+      <option value="match">試合のみ</option>
+      <option value="practice">練習のみ</option>
+    </select>
+  </div>
+
+</div>
+
 <!-- 新しい月別一覧 -->
 <div id="monthListContainer" style="display:none;"></div>
 
